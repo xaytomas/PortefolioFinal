@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="light">
+<!-- ==================================================
+   COMO ESTÁ ORGANIZADO ESTE FICHEIRO
+   1. <head>  -> título, fontes e CSS (o aspeto do site)
+   2. <body>  -> o conteúdo: menu, início, sobre, projetos, percurso, contacto
+   3. <script> -> o JavaScript (comportamento e animações)
+   Dica: para mudares os teus dados vai logo ao bloco CONFIG, no início do <script>.
+   ================================================== -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomás Ramos — Portfólio</title>
+<meta name="description" content="Portfólio de Tomás Ramos, estudante de Programação e Redes. Projetos, experiência e contacto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- CSS: tudo o que define cores, tamanhos, posições e animações. -->
+<style>
+/* ==================================================
+   VARIÁVEIS DE COR E FONTE (modo claro)
+   Muda aqui as cores e o site inteiro atualiza. --accent é a cor principal
+   (botões, destaques) e --warm é a cor secundária.
+   ================================================== */
+:root{
+  --bg:#E9ECF5; --surface:#F7F8FC; --ink:#14172B; --muted:#5A5F7A; --line:#C9CEE0;
+  --accent:#3D3DFF; --accent-ink:#fff; --warm:#FF5C39;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Instrument Sans',system-ui,sans-serif;
+  --r:18px;
+}
+/* Modo escuro: sobrepõe as variáveis acima quando o <html> tem data-theme=dark. */
+[data-theme="dark"]{
+  --bg:#12142A; --surface:#1B1E3A; --ink:#ECEEFB; --muted:#9A9FC2; --line:#2E3260;
+  --accent:#8C8CFF; --accent-ink:#12142A; --warm:#FF8A6B;
+}
+/* Reset: remove margens por defeito e faz com que padding não aumente a largura dos elementos. */
+*{box-sizing:border-box;margin:0;padding:0}
+/* Scroll suave ao clicar nos links do menu; scroll-padding evita que o menu tape os títulos. */
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+/* Estilo base do site: cor de fundo, cor do texto, fonte e tamanho do texto. */
+body{background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 var(--body);transition:background .4s,color .4s;overflow-x:hidden}
+a{color:inherit}
+/* Contorno visível ao navegar com o teclado (Tab). Importante para acessibilidade. */
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+/* Container central: limita a largura a 1120px e centra o conteúdo. */
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+/* Espaço vertical de cada secção. */
+section{padding:6rem 0}
+/* Estilo dos títulos das secções (Sobre, Projetos, ...). */
+h2{font:700 clamp(2rem,5vw,3.25rem)/1.05 var(--display);letter-spacing:-.02em;margin-bottom:2.5rem}
+/* Texto secundário, mais claro e com largura limitada para ser fácil de ler. */
+.sub{color:var(--muted);max-width:60ch}
+
+/* ==================================================
+   MENU E BARRA DE PROGRESSO
+   ================================================== */
+/* Barra fina no topo que cresce ao fazeres scroll (controlada pelo JavaScript). */
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:100}
+/* Cabeçalho fixo no topo, com efeito de vidro desfocado (backdrop-filter). */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+/* Menu: logótipo à esquerda e links à direita. */
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+/* Logótipo em texto. Muda o texto no HTML. */
+.logo{font:800 1.25rem var(--display);text-decoration:none}
+.logo i{color:var(--warm);font-style:normal}
+/* Lista de links do menu (em horizontal no computador). */
+.links{display:flex;gap:1.75rem;list-style:none;align-items:center}
+.links a{text-decoration:none;font-weight:500;color:var(--muted);transition:color .2s}
+.links a:hover,.links a.on{color:var(--ink)}
+/* Botões redondos: alternar tema, menu e fechar janela. */
+.icon-btn{background:none;border:1px solid var(--line);color:var(--ink);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:grid;place-items:center;transition:transform .3s,background .2s}
+.icon-btn:hover{background:var(--surface);transform:rotate(25deg)}
+/* O botão do menu móvel só aparece em ecrãs pequenos (ver @media no fim). */
+#burger{display:none}
+
+/* ==================================================
+   INÍCIO (HERO) — primeira coisa que o visitante vê
+   ================================================== */
+/* Ocupa a altura total do ecrã e centra o conteúdo na vertical. */
+.hero{min-height:calc(100svh - 64px);display:grid;align-content:center;padding:4rem 0;position:relative}
+.hero .hello{color:var(--muted);font-weight:500;margin-bottom:1rem}
+/* Título gigante com o teu nome. O tamanho adapta-se ao ecrã (clamp). */
+#name{font:800 clamp(3.4rem,13vw,10.5rem)/.92 var(--display);letter-spacing:-.04em;cursor:default;user-select:none}
+#name .w{display:block}
+/* Cada letra do nome. font-variation-settings muda o peso da letra com o cursor
+   (feito no JS) e a animação drop faz as letras caírem ao carregar a página. */
+#name .c{display:inline-block;font-variation-settings:'wght' 300,'wdth' 100;transition:font-variation-settings .12s linear;animation:drop .9s cubic-bezier(.2,.9,.2,1) backwards;animation-delay:calc(var(--i)*35ms)}
+/* Animação de entrada das letras: sobem de baixo com uma pequena rotação. */
+@keyframes drop{from{opacity:0;transform:translateY(60%) rotate(6deg)}}
+/* Linha com as funções escritas à máquina. */
+.role{margin-top:2rem;font:600 clamp(1.2rem,3vw,1.8rem) var(--display);min-height:1.4em}
+.role span{color:var(--accent)}
+/* O cursor intermitente a seguir ao texto que se escreve. */
+.caret{display:inline-block;width:3px;height:1em;background:var(--warm);margin-left:3px;vertical-align:-.12em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* CTA (call to action): grupo de botões. Reutilizado em várias secções. */
+.cta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2.5rem}
+/* Estilo base dos botões. */
+.btn{display:inline-block;padding:.85rem 1.6rem;border-radius:99px;font-weight:600;text-decoration:none;border:2px solid var(--ink);transition:transform .2s,background .2s,color .2s;cursor:pointer;background:none;color:var(--ink);font-family:inherit;font-size:1rem}
+.btn:hover{transform:translateY(-3px)}
+/* Botão principal, preenchido com a cor de destaque. */
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* Forma decorativa de fundo que muda de forma lentamente (animação morph). */
+.blob{position:absolute;right:-6%;top:12%;width:min(34vw,380px);aspect-ratio:1;background:var(--accent);opacity:.14;border-radius:42% 58% 63% 37%/45% 40% 60% 55%;animation:morph 14s ease-in-out infinite;pointer-events:none;filter:blur(2px)}
+@keyframes morph{50%{border-radius:60% 40% 35% 65%/58% 62% 38% 42%;transform:rotate(40deg) scale(1.08)}}
+
+/* ==================================================
+   SOBRE MIM
+   ================================================== */
+/* Duas colunas: texto à esquerda e números à direita. Passa a uma coluna no telemóvel. */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:3rem;align-items:start}
+.about p+p{margin-top:1rem}
+/* Cartões com números (projetos, anos, tecnologias). */
+.stats{display:grid;gap:1rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.25rem 1.5rem;display:flex;align-items:baseline;gap:1rem}
+.stat b{font:800 2.6rem/1 var(--display);color:var(--accent);min-width:3.2ch}
+
+/* ==================================================
+   FAIXA DE TECNOLOGIAS (carrossel infinito)
+   ================================================== */
+/* Janela que esconde o excesso e desvanece as pontas (mask-image). */
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:1.1rem 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+/* Faixa que se move para a esquerda sem parar. Pausa quando passas o rato por cima. */
+.track{display:flex;gap:2.5rem;width:max-content;animation:scroll 32s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+.track span{font:700 clamp(1.4rem,3vw,2rem) var(--display);white-space:nowrap;color:var(--muted)}
+.track span:nth-child(3n){color:var(--ink)}
+/* Move metade da largura; como a lista está duplicada no JS, o loop não tem cortes. */
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ==================================================
+   PROJETOS
+   ================================================== */
+/* Linha de botões de filtro (Todos, Web, Design...). */
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem}
+/* Botão de filtro. aria-pressed=true marca o filtro ativo. */
+.chip{border:1px solid var(--line);background:none;color:var(--ink);padding:.45rem 1.1rem;border-radius:99px;cursor:pointer;font:500 .95rem var(--body);transition:all .2s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Grelha responsiva: tantas colunas quantas couberem, com mínimo de 310px cada. */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.5rem}
+/* Cartão de projeto. A inclinação 3D ao passar o rato é feita no JS. */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0;transition:transform .35s cubic-bezier(.2,.9,.2,1),box-shadow .35s;transform-style:preserve-3d;will-change:transform}
+.card:hover{box-shadow:0 24px 50px -24px rgba(20,23,43,.45)}
+/* Cartões escondidos pelo filtro. */
+.card.hide{display:none}
+.card.in{animation:pop .5s cubic-bezier(.2,.9,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+/* Imagem do projeto. Sem imagem, mostra um gradiente com a inicial do título. */
+.thumb{aspect-ratio:16/10;display:grid;place-items:center;font:800 5rem var(--display);color:rgba(255,255,255,.9);background-size:cover;background-position:center;position:relative;overflow:hidden}
+/* Brilho que atravessa a imagem ao passar o rato. */
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.25) 50%,transparent 60%);transform:translateX(-100%);transition:transform .7s}
+.card:hover .thumb::after{transform:translateX(100%)}
+/* Parte de texto do cartão (título, descrição e tags). */
+.card-b{padding:1.25rem 1.4rem 1.5rem}
+.card-b h3{font:700 1.4rem var(--display);margin-bottom:.35rem}
+.card-b p{color:var(--muted);font-size:.98rem}
+/* Etiquetas das tecnologias usadas. */
+.tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.9rem}
+.tags span{font-size:.8rem;padding:.15rem .6rem;border-radius:99px;background:var(--bg);color:var(--muted)}
+/* Janela de detalhe do projeto (elemento <dialog> nativo) e o fundo escurecido (::backdrop). */
+dialog{border:none;border-radius:var(--r);background:var(--surface);color:var(--ink);width:min(640px,92vw);padding:0;margin:auto;box-shadow:0 40px 90px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,12,30,.6);backdrop-filter:blur(4px)}
+dialog[open]{animation:pop .35s cubic-bezier(.2,.9,.2,1)}
+dialog .thumb{aspect-ratio:21/9}
+.dlg-b{padding:1.75rem}
+.dlg-b h3{font:800 2rem var(--display);margin-bottom:.5rem}
+.dlg-b .cta{margin-top:1.5rem}
+.close{position:absolute;top:12px;right:12px;background:var(--surface);z-index:2}
+
+/* ==================================================
+   CARROSSEL DE FOTOS (dentro da janela do projeto)
+   Deslizar com o dedo funciona graças ao scroll-snap; no computador há setas e pontinhos.
+   ================================================== */
+.gal{position:relative;background:var(--bg)}
+.gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:16/10;max-height:60vh;width:100%}
+.gal-track::-webkit-scrollbar{display:none}
+/* Cada foto ocupa a largura toda; contain mostra a imagem inteira (sem cortes). */
+.gal-track>*{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;object-fit:contain}
+.gal .thumb{aspect-ratio:auto}
+.gal-btn{position:absolute;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;z-index:2}
+.gal-btn.prev{left:10px}
+.gal-btn.next{right:10px}
+.gal-dots{position:absolute;bottom:10px;left:50%;translate:-50% 0;display:flex;gap:6px;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.45)}
+.gal-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .2s}
+.gal-dots i.on{background:#fff}
+/* Com uma só foto, esconde setas e pontinhos. */
+.gal.single .gal-btn,.gal.single .gal-dots{display:none}
+
+/* ==================================================
+   PITCH (vídeo vertical, ao lado do nome no início)
+   Duas colunas no computador; no telemóvel o vídeo passa para baixo dos botões.
+   A moldura tem proporção 9:16 e nunca passa de 80% da altura do ecrã.
+   ================================================== */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3rem;align-items:center}
+.hero-vid{position:relative;z-index:1;display:grid;gap:.75rem;justify-items:start}
+.vid-t{font:700 1.15rem var(--display);display:flex;align-items:center;gap:.5rem}
+/* Pontinho branco antes do título (com um contorno fino para se ver no modo claro). */
+.vid-t::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--muted)}
+/* Moldura em forma de telemóvel: bordas escuras, um pequeno altifalante no topo
+   e uma placa na cor de destaque ligeiramente inclinada atrás, para ligar ao resto do site. */
+.vid{position:relative;isolation:isolate;width:min(340px,45vh);aspect-ratio:9/16;padding:24px 10px 10px;border-radius:34px;background:var(--ink);box-shadow:0 30px 60px -28px rgba(20,23,43,.55)}
+/* Placa colorida atrás; mexe-se um pouco ao passar o rato. */
+.vid::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:34px;background:var(--accent);transform:translate(14px,14px) rotate(3deg);transition:transform .4s cubic-bezier(.2,.9,.2,1)}
+.vid:hover::before{transform:translate(18px,18px) rotate(4.5deg)}
+/* Altifalante no topo da moldura. */
+.vid::after{content:"";position:absolute;top:9px;left:50%;width:46px;height:5px;margin-left:-23px;border-radius:99px;background:var(--muted);opacity:.7}
+.vid video{width:100%;height:100%;display:block;object-fit:contain;background:#000;border-radius:24px}
+/* Aspeto das legendas: texto branco sobre fundo escuro, na fonte do site. */
+.vid video::cue{font-family:'Instrument Sans',system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1.3;color:#fff;background:rgba(10,12,30,.78)}
+/* Capa com transição suave para o vídeo: ocupa o ecrã do telemóvel e, ao dar play,
+   desvanece-se e cresce ligeiramente, revelando o vídeo por baixo. */
+.vid-cover{position:absolute;inset:24px 10px 10px;z-index:2;border:0;padding:0;border-radius:24px;overflow:hidden;cursor:pointer;background:#000;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.2,1)}
+.vid-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.vid-cover:hover{transform:scale(1.015)}
+.vid-cover.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+.vid-fb{padding:1rem;color:#fff;background:#000;border-radius:24px;height:100%}
+/* No modo escuro, a moldura passa a ser da cor das superfícies, com um contorno fino. */
+[data-theme="dark"] .vid{background:var(--surface);box-shadow:0 0 0 1px var(--line),0 30px 60px -28px rgba(0,0,0,.7)}
+.hero-vid .sub{max-width:340px;font-size:.95rem}
+/* Com duas colunas, o nome fica um pouco mais pequeno para caber ao lado do vídeo. */
+@media(min-width:821px){#name{font-size:clamp(4rem,9vw,8.5rem)}}
+@media(max-width:820px){
+  .hero-grid{grid-template-columns:1fr;gap:2.5rem}
+  .vid{width:min(320px,100%)}
+}
+
+/* ==================================================
+   PERCURSO (linhas do tempo de experiência e formação)
+   ================================================== */
+/* Contentor da linha do tempo; a linha cinzenta é desenhada com ::before. */
+.tl{position:relative;padding-left:2rem;max-width:760px}
+.tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+/* Linha colorida que vai crescendo ao fazeres scroll (altura definida no JS). */
+.tl-line{position:absolute;left:5px;top:6px;width:2px;height:0;background:var(--accent);transition:height .2s}
+/* Cada entrada da linha do tempo; a bolinha é desenhada com ::before. */
+.item{position:relative;padding-bottom:2.5rem}
+.item::before{content:"";position:absolute;left:-2rem;top:.55rem;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.item small{color:var(--warm);font-weight:600}
+.item h3{font:700 1.4rem var(--display)}
+.item em{color:var(--muted);font-style:normal}
+/* Subtítulos Experiência / Formação. */
+.sep{margin:3.5rem 0 1.5rem;font:700 1.5rem var(--display)}
+
+/* ==================================================
+   CONTACTO E RODAPÉ
+   ================================================== */
+/* Duas colunas: texto e redes à esquerda, formulário à direita. */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+/* Formulário: campos empilhados com espaço entre eles. */
+form{display:grid;gap:1rem}
+label{font-weight:600;font-size:.95rem;display:grid;gap:.35rem}
+/* Campos de texto; ao focar ganham um realce na cor de destaque. */
+input,textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;transition:border-color .2s}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+textarea{min-height:140px;resize:vertical}
+.social{list-style:none;display:grid;gap:.6rem;margin-top:1.5rem}
+.social a{font:600 1.2rem var(--display);text-decoration:none;border-bottom:2px solid var(--line);transition:border-color .2s}
+.social a:hover{border-color:var(--warm)}
+/* Pequeno aviso que sobe do fundo do ecrã (por exemplo, ao enviar mensagem). */
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:.8rem 1.4rem;border-radius:99px;transition:transform .4s;z-index:200}
+#toast.on{transform:translate(-50%,0)}
+/* Rodapé. */
+footer{padding:2.5rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+/* ==================================================
+   REVELAÇÃO AO SCROLL
+   Elementos com a classe rv começam invisíveis; o JS adiciona .show quando aparecem no ecrã.
+   ================================================== */
+/* Estado inicial (escondido e ligeiramente abaixo). */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+.rv.show{opacity:1;transform:none}
+
+/* RESPONSIVO: em ecrãs pequenos passa a uma coluna e mostra o menu hambúrguer. */
+@media(max-width:820px){
+  .about,.contact{grid-template-columns:1fr}
+  #burger{display:grid}
+  .links{position:fixed;inset:64px 0 auto 0;background:var(--bg);flex-direction:column;padding:1.5rem;gap:1.2rem;border-bottom:1px solid var(--line);transform:translateY(-130%);transition:transform .4s}
+  .links.open{transform:none}
+  section{padding:4rem 0}
+}
+/* ACESSIBILIDADE: quem desativa animações no sistema não as vê aqui. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<!-- Barra de progresso de leitura (preenchida pelo JavaScript). -->
+<div id="bar"></div>
+
+<!-- ==================================================
+   MENU DE NAVEGAÇÃO (fixo no topo). Os href=#... levam às secções com o mesmo id.
+   ================================================== -->
+<header>
+  <nav class="wrap" aria-label="Principal">
+    <a href="#inicio" class="logo">tomas.ramos<i>.</i></a>
+    <!-- Links do menu + botão do tema. Para criares uma nova secção, acrescenta aqui um <li>. -->
+    <ul class="links" id="links">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#projetos">Projetos</a></li>
+      <li><a href="#percurso">Percurso</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+      <li><button class="icon-btn" id="theme" aria-label="Alternar tema claro/escuro">◐</button></li>
+    </ul>
+    <button class="icon-btn" id="burger" aria-label="Abrir menu" aria-expanded="false">☰</button>
+  </nav>
+</header>
+
+<!-- CONTEÚDO PRINCIPAL: cada <section> é uma parte da página. -->
+<main>
+<!-- ==================================================
+   SECÇÃO INÍCIO: nome, funções e botões principais
+   ================================================== -->
+<section class="hero" id="inicio">
+  <div class="blob" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-txt">
+    <p class="hello">Olá, eu sou</p>
+    <!-- O nome é preenchido pelo JavaScript a partir de CONFIG.nome (letra a letra). -->
+    <h1 id="name" aria-label="Tomás Ramos"></h1>
+    <!-- As funções são escritas aqui pelo JavaScript (CONFIG.funcoes). -->
+    <p class="role"><span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
+    <div class="cta">
+      <a class="btn main" href="#projetos">Ver projetos</a>
+      <a class="btn" href="cv.pdf" download>Descarregar currículo</a>
+    </div>
+    </div>
+    <!-- Pitch: vídeo vertical ao lado direito. Ficheiro e título vêm de CONFIG.pitch. -->
+    <aside class="hero-vid" id="pitch" aria-label="Pitch">
+      <p class="vid-t" id="pitch-t">Pitch</p>
+      <div class="vid">
+        <video id="pitch-v" controls playsinline preload="metadata"></video>
+        <!-- Capa por cima do vídeo: desvanece-se quando o vídeo começa a tocar. -->
+        <button class="vid-cover" id="pitch-cover" type="button" aria-label="Reproduzir o pitch"><img id="pitch-cover-img" alt=""></button>
+      </div>
+      <p class="sub" id="pitch-d"></p>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================================================
+   SECÇÃO SOBRE MIM: texto de apresentação e números
+   ================================================== -->
+<section id="sobre">
+  <div class="wrap about rv">
+    <div>
+      <h2>Sobre mim</h2>
+      <!-- EDITA AQUI: o teu texto -->
+      <p>Sou o Tomás, tenho 18 anos e vivo em Oiã, Aveiro. Estudo Programação e Redes na Escola Superior de Tecnologia e Gestão de Águeda (Universidade de Aveiro) e concluo em 2026 o curso profissional de Gestão e Programação de Sistemas Informáticos.</p>
+      <p>Já trabalhei como técnico informático em dois estágios, onde criei uma aplicação de gestão de férias, e trabalho atualmente como servente de mesa e bartender. Destaco a minha persistência, resiliência e facilidade de comunicação. Falo português (língua nativa) e inglês (avançado).</p>
+    </div>
+    <div class="stats">
+      <!-- Números animados: o valor em data-n é o número final da contagem. Muda o número e o texto. -->
+      <div class="stat"><b data-n="900">0</b><span>horas de estágio</span></div>
+      <div class="stat"><b data-n="2">0</b><span>empresas onde estagiei</span></div>
+      <div class="stat"><b data-n="2">0</b><span>idiomas falados</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Faixa de tecnologias: os itens vêm de CONFIG.skills (preenchido pelo JS). -->
+<div class="marquee" aria-label="Tecnologias"><div class="track" id="skills"></div></div>
+
+<!-- ==================================================
+   SECÇÃO PROJETOS: filtros e cartões gerados a partir da lista PROJETOS no JS
+   ================================================== -->
+<section id="projetos">
+  <div class="wrap">
+    <h2>Projetos</h2>
+    <!-- Os botões de filtro são criados automaticamente a partir das tags dos projetos. -->
+    <div class="filters" id="filters" role="group" aria-label="Filtrar projetos"></div>
+    <!-- Os cartões dos projetos são inseridos aqui pelo JavaScript. -->
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- Janela de detalhe: é preenchida com os dados do projeto clicado.
+     No topo tem o carrossel de fotos (deslizar, setas ou pontinhos). -->
+<dialog id="dlg" aria-labelledby="d-title">
+  <button class="icon-btn close" id="d-close" aria-label="Fechar">✕</button>
+  <div class="gal" id="d-gal">
+    <div class="gal-track" id="d-track"></div>
+    <button class="gal-btn prev" id="g-prev" aria-label="Foto anterior">‹</button>
+    <button class="gal-btn next" id="g-next" aria-label="Foto seguinte">›</button>
+    <div class="gal-dots" id="d-dots"></div>
+  </div>
+  <div class="dlg-b">
+    <h3 id="d-title"></h3>
+    <p id="d-desc" class="sub"></p>
+    <div class="tags" id="d-tags"></div>
+    <div class="cta" id="d-links"></div>
+  </div>
+</dialog>
+
+<!-- ==================================================
+   SECÇÃO PERCURSO: experiência, formação e botão do currículo
+   O ficheiro cv.pdf tem de estar na mesma pasta deste HTML.
+   ================================================== -->
+<section id="percurso">
+  <div class="wrap">
+    <h2>Percurso</h2>
+    <h3 class="sep" style="margin-top:0">Experiência</h3>
+    <!-- As entradas vêm das listas EXPERIENCIA e FORMACAO no JS. -->
+    <div class="tl" id="tl-exp"></div>
+    <h3 class="sep">Formação</h3>
+    <div class="tl" id="tl-edu"></div>
+    <div class="cta"><a class="btn main" href="cv.pdf" download>Descarregar currículo (PDF)</a></div>
+  </div>
+</section>
+
+<!-- ==================================================
+   SECÇÃO CONTACTO: redes sociais e formulário
+   ================================================== -->
+<section id="contacto">
+  <div class="wrap contact rv">
+    <div>
+      <h2>Vamos falar?</h2>
+      <p class="sub">Tens um projeto, uma proposta ou só queres dizer olá? Escreve-me e respondo o mais depressa possível.</p>
+      <!-- Lista de redes sociais (CONFIG.social). -->
+      <ul class="social" id="social"></ul>
+    </div>
+    <!-- Formulário: ao enviar, o JS abre o teu programa de email com a mensagem preparada. -->
+    <form id="form">
+      <label>Nome<input name="nome" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Mensagem<textarea name="msg" required></textarea></label>
+      <button class="btn main" type="submit">Enviar mensagem</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ==================================================
+   RODAPÉ
+   ================================================== -->
+<footer><div class="wrap"><span>© <span id="year"></span> Tomás Ramos</span><a href="#inicio">Voltar ao topo</a></div></footer>
+<!-- Aviso temporário (usado pela função toast no JS). -->
+<div id="toast" role="status"></div>
+
+<!-- ==================================================
+   JAVASCRIPT
+   Parte 1: CONFIG e listas de dados (a única parte que tens de editar).
+   Parte 2: código que cria a página e as animações.
+   ================================================== -->
+<script>
+/* =====================================================
+   ✏️ CONFIGURAÇÃO — edita só esta parte para personalizares
+   ===================================================== */
+// Dados gerais do site.
+const CONFIG = {
+  // Cada item da lista é uma linha do título grande.
+  nome: ["Tomás", "Ramos"],
+  // Email que recebe as mensagens do formulário.
+  email: "tomassramos08@gmail.com",
+  // Frases escritas à máquina no início.
+  funcoes: ["Estudante de Programação e Redes", "Técnico informático", "Criador de aplicações"],
+  // Tecnologias da faixa em movimento.
+  skills: ["HTML", "CSS", "JavaScript", "Programação", "Redes", "Suporte informático", "Gestão de sistemas", "Inglês"],
+  // Pitch: vídeo vertical que aparece ao lado do nome.
+  // "video" é uma lista de ficheiros na mesma pasta do HTML: tenta o primeiro e, se não existir ou não
+  // reproduzir, passa ao seguinte. "poster" é a capa. "texto" é opcional.
+  // "legendas": cada linha é [início, fim, texto], com os tempos em segundos. Para corrigir uma
+  // legenda, edita só o texto. Para não ter legendas, apaga a lista (deixa legendas: []).
+  pitch: {
+    titulo: "Pitch", video: ["pitch.mp4", "OUOI1857.MOV"], poster: "pitch-capa.jpg", texto: "",
+    legendas: [
+      [0.13, 1.93, "Olá, sou o Tomás Ramos, sou de Oiã,"],
+      [1.98, 5.11, "tenho 18 anos e estou a tirar Redes de Sistemas Informáticos"],
+      [5.16, 7.86, "na Escola Superior de Tecnologia e Gestão de Águeda."],
+      [7.91, 9.77, "Em relação ao percurso profissional,"],
+      [9.82, 12.99, "sou formado em Programação e Gestão de Sistemas Informáticos,"],
+      [13.04, 15.27, "que tirei na Escola Profissional de Aveiro."],
+      [15.46, 17.6, "Também já tenho alguma experiência,"],
+      [17.65, 19.73, "tanto de estágio como de trabalho."],
+      [19.78, 22.17, "De estágio, estive na empresa Matecnic,"],
+      [22.22, 25.24, "onde desempenhei a função de técnico informático,"],
+      [25.29, 28.49, "e na empresa Porcel, onde também desempenhei o papel"],
+      [28.54, 29.93, "de técnico informático."],
+      [30.15, 34.79, "Atualmente, trabalho no restaurante 3800 como servente"],
+      [34.84, 36.53, "de mesa e bartender."],
+      [37.13, 40.02, "Em relação aos meus estudos, eu pretendo continuar"],
+      [40.07, 43.44, "a estudar, dando assim profundidade aos meus conhecimentos"],
+      [43.49, 47.23, "e melhorando dentro da área que eu pretendo seguir."],
+      [47.28, 50.1, "Quanto ao estágio, eu pretendo agregar bastantes conhecimentos"],
+      [50.15, 52.1, "e também experiência profissional,"],
+      [52.15, 55.75, "sendo assim também útil para a empresa a qual eu for estagiar."],
+      [56.01, 59.63, "Com isso, eu consigo afirmar que o meu curso é exatamente o que eu procurava."]
+    ]
+  },
+  // Redes sociais: nome do link e endereço.
+  social: [
+    { nome: "Email", url: "mailto:tomassramos08@gmail.com" },
+    { nome: "GitHub", url: "https://github.com/xaytomas" },
+    { nome: "LinkedIn", url: "https://www.linkedin.com/in/tom%C3%A1s-ramos-294613341/" }
+  ]
+};
+
+// ==================================================
+// LISTA DE PROJETOS
+// Cada projeto: titulo, ano, tags (usadas nos filtros), cor (gradiente),
+// desc, imgs (lista de fotos para o carrossel; a PRIMEIRA é a capa do cartão),
+// demo (link), repo (link do código) e img (imagem única, opcional).
+// Sem fotos, usa-se o gradiente com a inicial do título.
+// Para adicionar um projeto, copia um bloco e preenche.
+// ==================================================
+const PROJETOS = [
+  { titulo: "PartyLink", ano: 2026, tags: ["Web"], cor: ["#3D3DFF", "#8C5CFF"],
+    desc: "Website do PartyLink. Plataforma de ligação entre clientes e profissionais de animação e serviços para eventos. Fundada em 2025.",
+    imgs: [
+      "Captura de ecra 2026-12-08 183748.png",
+      "Captura de ecra 2026-12-08 183808.png",
+      "Captura de ecra 2026-12-08 183838.png",
+      "Captura de ecra 2026-12-08 183900.png",
+      "Captura de ecra 2026-12-08 184109.png"
+    ],
+    demo: "", repo: "https://github.com/xaytomas/PartyLink", img: "" },
+
+  { titulo: "Matecnic Calendar", ano: 2025, tags: ["Android", "Estágio"], cor: ["#FF5C39", "#FFA23D"],
+    desc: "Aplicação Android criada em Android Studio durante o estágio na Matecnic, para a empresa gerir os pedidos e marcações de férias dos colaboradores.",
+    imgs: [
+      "Screenshot_20260119_164241_com.example.matecnic.jpg",
+      "Screenshot_20260119_164425_com.example.matecnic.jpg",
+      "unnamed (1).jpg",
+      "unnamed.jpg"
+    ],
+    demo: "", repo: "https://github.com/xaytomas/APP-AndroidStudio", img: "" }
+];
+
+// ==================================================
+// LISTA DE EXPERIÊNCIA PROFISSIONAL (mais recente primeiro).
+// ==================================================
+const EXPERIENCIA = [
+  { data: "Atualmente", titulo: "Servente de mesa e bartender", onde: "Restaurante 3800",
+    desc: "Atendimento ao cliente e serviço de bar, a desenvolver comunicação e trabalho em equipa." },
+  { data: "Estágio · 400 horas", titulo: "Técnico informático", onde: "Matecnic",
+    desc: "Apoio informático à empresa e criação de uma aplicação de gestão de férias." },
+  { data: "Estágio · 500 horas", titulo: "Técnico informático", onde: "Porcel",
+    desc: "Apoio técnico e manutenção de equipamentos e sistemas informáticos." }
+];
+
+// ==================================================
+// LISTA DE FORMAÇÃO E CERTIFICADOS.
+// ==================================================
+const FORMACAO = [
+  { data: "Em curso", titulo: "Programação e Redes", onde: "Escola Superior de Tecnologia e Gestão de Águeda (Universidade de Aveiro)",
+    desc: "Estudos superiores nas áreas de programação e redes de computadores." },
+  { data: "2023 — 2026", titulo: "Curso Profissional de Gestão e Programação de Sistemas Informáticos", onde: "Escola Profissional de Aveiro",
+    desc: "Formação em programação, sistemas informáticos e estágios em contexto de trabalho." }
+];
+
+/* =====================================================
+   Código — normalmente não precisas de mexer daqui para baixo
+   ===================================================== */
+// Atalhos: $ devolve um elemento e $$ devolve vários (como querySelector/All).
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// True se a pessoa pediu menos animações no sistema; o código respeita isso.
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Escapa caracteres especiais do texto para evitar problemas de HTML (segurança).
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Prepara o caminho de uma imagem: codifica espaços e carateres especiais (ex.: "Captura de ecra" -> "Captura%20de%20ecra").
+const url = s => esc(encodeURI(s));
+
+// ==================================================
+// TEMA CLARO/ESCURO
+// Começa com o tema do sistema e o botão ◐ alterna entre claro e escuro.
+// ==================================================
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+$('#theme').onclick = () => root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+
+// ==================================================
+// MENU MÓVEL
+// Abre e fecha o menu hambúrguer e fecha-o ao clicar num link.
+// ==================================================
+$('#burger').onclick = e => {
+  const o = $('#links').classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', o);
+};
+$$('#links a').forEach(a => a.addEventListener('click', () => $('#links').classList.remove('open')));
+
+// ==================================================
+// TÍTULO ANIMADO
+// 1) Divide o nome em letras (spans). 2) Quanto mais perto o rato, mais grossa fica a letra.
+// ==================================================
+const nameEl = $('#name');
+let idx = 0;
+CONFIG.nome.forEach(linha => {
+  const w = document.createElement('span'); w.className = 'w';
+  [...linha].forEach(ch => {
+    const c = document.createElement('span'); c.className = 'c'; c.style.setProperty('--i', idx++);
+    c.textContent = ch === ' ' ? '\u00A0' : ch; c.setAttribute('aria-hidden', 'true'); w.append(c);
+  });
+  nameEl.append(w);
+});
+nameEl.setAttribute('aria-label', CONFIG.nome.join(' '));
+if (!reduce) {
+  const letters = $$('.c', nameEl);
+  let mx = -999, my = -999, raf;
+  const paint = () => {
+    letters.forEach(l => {
+      const r = l.getBoundingClientRect();
+      const d = Math.hypot(mx - (r.left + r.width / 2), my - (r.top + r.height / 2));
+      const k = Math.max(0, 1 - d / 220);
+      l.style.fontVariationSettings = `'wght' ${300 + k * 500}, 'wdth' ${100 - k * 25}`;
+    });
+    raf = 0;
+  };
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; raf ||= requestAnimationFrame(paint); });
+  nameEl.addEventListener('pointerleave', () => { mx = my = -999; paint(); });
+} else {
+  $$('.c', nameEl).forEach(l => l.style.fontVariationSettings = "'wght' 700");
+}
+
+// ==================================================
+// EFEITO MÁQUINA DE ESCREVER
+// Escreve e apaga cada função de CONFIG.funcoes em ciclo.
+// ==================================================
+const typed = $('#typed');
+if (reduce) typed.textContent = CONFIG.funcoes[0];
+else {
+  let f = 0, i = 0, del = false;
+  (function tick() {
+    const t = CONFIG.funcoes[f];
+    typed.textContent = t.slice(0, i += del ? -1 : 1);
+    let wait = del ? 35 : 80;
+    if (!del && i === t.length) { del = true; wait = 1600; }
+    else if (del && i === 0) { del = false; f = (f + 1) % CONFIG.funcoes.length; wait = 350; }
+    setTimeout(tick, wait);
+  })();
+}
+
+// ==================================================
+// FAIXA DE SKILLS
+// A lista é duplicada para a animação CSS fazer um ciclo sem cortes.
+// ==================================================
+const sk = CONFIG.skills.map(s => `<span>${esc(s)}</span>`).join('');
+$('#skills').innerHTML = sk + sk;
+
+// ==================================================
+// PROJETOS
+// Cria os cartões a partir da lista PROJETOS e liga os filtros.
+// A capa do cartão é a primeira foto de "imgs" (ou "img", ou o gradiente).
+// ==================================================
+const grid = $('#grid'), dlg = $('#dlg');
+const cover = p => (p.imgs && p.imgs[0]) || p.img || '';
+const bg = p => cover(p) ? `background-image:url('${url(cover(p))}')` : `background-image:linear-gradient(135deg,${p.cor[0]},${p.cor[1]})`;
+grid.innerHTML = PROJETOS.map((p, i) => `
+  <button class="card" data-i="${i}" data-tags="${esc(p.tags.join('|'))}" aria-label="Abrir ${esc(p.titulo)}">
+    <div class="thumb" style="${bg(p)}">${cover(p) ? '' : esc(p.titulo[0])}</div>
+    <div class="card-b"><h3>${esc(p.titulo)}</h3><p>${esc(p.desc)}</p>
+    <div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}<span>${p.ano}</span></div></div>
+  </button>`).join('');
+
+// Cria os botões de filtro: Todos + cada tag única. Ao clicar mostra só os projetos com essa tag.
+const todas = ['Todos', ...new Set(PROJETOS.flatMap(p => p.tags))];
+$('#filters').innerHTML = todas.map((t, i) => `<button class="chip" aria-pressed="${i === 0}">${esc(t)}</button>`).join('');
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $$('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  $$('.card', grid).forEach(c => {
+    const ok = b.textContent === 'Todos' || c.dataset.tags.split('|').includes(b.textContent);
+    c.classList.toggle('hide', !ok);
+    if (ok) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
+  });
+});
+
+// ==================================================
+// INCLINAÇÃO 3D
+// Os cartões inclinam-se conforme a posição do rato (não corre em ecrãs táteis).
+// ==================================================
+if (!reduce && matchMedia('(hover:hover)').matches) {
+  grid.addEventListener('pointermove', e => {
+    const c = e.target.closest('.card'); if (!c) return;
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-6px)`;
+  });
+  grid.addEventListener('pointerout', e => { const c = e.target.closest('.card'); if (c) c.style.transform = ''; });
+}
+
+// ==================================================
+// JANELA DE DETALHE + CARROSSEL
+// Ao clicar num cartão, preenche e abre o <dialog>. Fecha com ✕, fora da janela ou Esc.
+// As fotos ficam num carrossel: deslizar com o dedo, setas, pontinhos e teclado (← →).
+// ==================================================
+const track = $('#d-track');
+// Avança (d = 1) ou recua (d = -1) uma foto.
+const go = d => track.scrollBy({ left: d * track.clientWidth, behavior: 'smooth' });
+
+grid.addEventListener('click', e => {
+  const c = e.target.closest('.card'); if (!c) return;
+  const p = PROJETOS[c.dataset.i];
+  // Lista de fotos: usa "imgs"; se não houver, usa "img"; se não houver nada, mostra o gradiente.
+  const list = p.imgs && p.imgs.length ? p.imgs : (p.img ? [p.img] : []);
+  track.innerHTML = list.length
+    ? list.map((s, i) => `<img src="${url(s)}" alt="${esc(p.titulo)} — imagem ${i + 1} de ${list.length}" draggable="false">`).join('')
+    : `<div class="thumb" style="${bg(p)}">${esc(p.titulo[0])}</div>`;
+  $('#d-dots').innerHTML = list.length > 1 ? list.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('') : '';
+  $('#d-gal').classList.toggle('single', list.length < 2);
+  $('#d-title').textContent = p.titulo;
+  $('#d-desc').textContent = p.desc;
+  $('#d-tags').innerHTML = p.tags.map(t => `<span>${esc(t)}</span>`).join('') + `<span>${p.ano}</span>`;
+  $('#d-links').innerHTML =
+    (p.demo ? `<a class="btn main" href="${esc(p.demo)}" target="_blank" rel="noopener">Ver demo</a>` : '') +
+    (p.repo ? `<a class="btn" href="${esc(p.repo)}" target="_blank" rel="noopener">Código</a>` : '');
+  dlg.showModal();
+  track.scrollLeft = 0; // começa sempre na primeira foto
+});
+$('#g-prev').onclick = () => go(-1);
+$('#g-next').onclick = () => go(1);
+// Atualiza o pontinho ativo conforme a foto visível.
+track.addEventListener('scroll', () => {
+  if (!track.clientWidth) return;
+  const i = Math.round(track.scrollLeft / track.clientWidth);
+  $$('#d-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+}, { passive: true });
+// Setas do teclado dentro da janela.
+dlg.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+$('#d-close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+// ==================================================
+// PITCH (vídeo vertical)
+// Preenche o bloco do vídeo (ao lado do nome) a partir de CONFIG.pitch. Sem vídeo definido, o bloco desaparece.
+// ==================================================
+(() => {
+  const P = CONFIG.pitch, box = $('#pitch');
+  if (!P || !P.video) { box.hidden = true; return; }
+  $('#pitch-t').textContent = P.titulo || 'Pitch';
+  const d = $('#pitch-d'); d.textContent = P.texto || ''; d.hidden = !P.texto;
+  const v = $('#pitch-v');
+  const fontes = [].concat(P.video); let k = 0;
+  v.src = encodeURI(fontes[0]);
+  if (P.poster) v.poster = encodeURI(P.poster);
+  // Capa com transição: clicar nela inicia o vídeo; quando ele começa a tocar, a capa desvanece-se.
+  // No fim do vídeo, a capa volta e o vídeo regressa ao início.
+  const cv = $('#pitch-cover');
+  if (P.poster) {
+    $('#pitch-cover-img').src = encodeURI(P.poster);
+    cv.onclick = () => v.play().catch(() => {});
+    v.addEventListener('playing', () => cv.classList.add('gone'));
+    v.addEventListener('ended', () => { v.currentTime = 0; cv.classList.remove('gone'); });
+  } else cv.hidden = true;
+  // Legendas criadas diretamente no vídeo (funcionam também ao abrir o ficheiro no computador).
+  // O visitante liga/desliga-as no botão CC do leitor.
+  if (P.legendas && P.legendas.length && window.VTTCue) {
+    const tr = v.addTextTrack('subtitles', 'Português', 'pt');
+    P.legendas.forEach(([a, b, t]) => tr.addCue(new VTTCue(a, b, t)));
+    tr.mode = 'showing';
+  }
+  v.setAttribute('aria-label', P.titulo || 'Pitch');
+  // Se um ficheiro não existir ou não reproduzir, tenta o seguinte da lista; se falharem todos, explica o que fazer.
+  v.addEventListener('error', () => {
+    if (++k < fontes.length) { v.src = encodeURI(fontes[k]); return; }
+    cv.remove();
+    v.replaceWith(Object.assign(document.createElement('p'), { className: 'vid-fb', innerHTML: `Não foi possível carregar o vídeo. Confirma que o ficheiro <b>${esc(fontes[0])}</b> está na mesma pasta do portfolio.html.` }));
+  });
+})();
+
+// ==================================================
+// LINHAS DO TEMPO
+// Gera as entradas de experiência e formação.
+// ==================================================
+const tl = (el, arr) => el.innerHTML = '<div class="tl-line"></div>' + arr.map(x => `
+  <div class="item rv"><small>${esc(x.data)}</small><h3>${esc(x.titulo)}</h3>
+  <em>${esc(x.onde)}</em><p>${esc(x.desc)}</p></div>`).join('');
+tl($('#tl-exp'), EXPERIENCIA); tl($('#tl-edu'), FORMACAO);
+
+// ==================================================
+// REDES SOCIAIS
+// ==================================================
+$('#social').innerHTML = CONFIG.social.map(s =>
+  `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.nome)}</a></li>`).join('');
+
+// ==================================================
+// FORMULÁRIO DE CONTACTO
+// Sem servidor: monta um link mailto: e abre o email da pessoa.
+// Para receber mensagens diretamente, usa um serviço como Formspree ou Netlify Forms.
+// ==================================================
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = new FormData(e.target);
+  const body = `${d.get('msg')}\n\n— ${d.get('nome')} (${d.get('email')})`;
+  location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Contacto via portfólio')}&body=${encodeURIComponent(body)}`;
+  toast('A abrir o teu email…');
+});
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+// ==================================================
+// REVELAÇÃO AO SCROLL E CONTADORES
+// O IntersectionObserver deteta quando um elemento .rv entra no ecrã,
+// mostra-o e, se tiver números (data-n), anima a contagem.
+// ==================================================
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (!en.isIntersecting) return;
+  en.target.classList.add('show'); io.unobserve(en.target);
+  $$('[data-n]', en.target).forEach(n => {
+    const alvo = +n.dataset.n, t0 = performance.now();
+    (function step(t) {
+      const k = Math.min(1, (t - t0) / 1200);
+      n.textContent = reduce ? alvo : Math.round(alvo * (1 - Math.pow(1 - k, 3)));
+      if (k < 1 && !reduce) requestAnimationFrame(step);
+    })(t0);
+  });
+}), { threshold: .2 });
+$$('.rv').forEach(el => io.observe(el));
+
+// ==================================================
+// SCROLL
+// A cada scroll: atualiza a barra de progresso, a linha das timelines e
+// marca no menu a secção em que estás.
+// ==================================================
+const sections = $$('main > section[id]'), links = $$('#links a[href^="#"]');
+function onScroll() {
+  const h = document.documentElement;
+  $('#bar').style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - h.clientHeight || 1)})`;
+  $$('.tl').forEach(t => {
+    const r = t.getBoundingClientRect();
+    const p = Math.min(r.height, Math.max(0, innerHeight * .6 - r.top));
+    $('.tl-line', t).style.height = p + 'px';
+  });
+  const atual = sections.filter(s => s.getBoundingClientRect().top < innerHeight * .4).pop();
+  links.forEach(a => a.classList.toggle('on', atual && a.getAttribute('href') === '#' + atual.id));
+}
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+$('#year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
